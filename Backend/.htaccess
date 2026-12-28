@@ -1,0 +1,12 @@
+# Deny direct web access to internal backend directories and dotfiles
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(config|app|database|docs|storage|tests)/ - [F,L]
+    RewriteRule ^(\.env|\.env\.example|router\.php|README\.md)$ - [F,L]
+</IfModule>
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
