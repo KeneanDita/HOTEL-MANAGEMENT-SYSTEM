@@ -1,0 +1,19 @@
+# AI / workflow tooling (excluded from version control)
+.claude/
+.specify/
+
+# Environment secrets
+.env
+Backend/.env
+
+# Uploaded runtime media (keep directory security config)
+Backend/storage/uploads/hotels/*
+!Backend/storage/uploads/hotels/.htaccess
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
