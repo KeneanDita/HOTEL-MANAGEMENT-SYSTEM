@@ -2,6 +2,7 @@
 import { layout } from "./layout.js";
 import { authPage, profilePage } from "./pages/auth.js";
 import { el, href, link, state } from "./ui.js";
+import { home, hotelListing, hotelDetails, roomListing } from "./pages/public.js";
 const main = document.querySelector("main");
 const parts = location.pathname.split("/").filter(Boolean);
 const page = (parts.at(-1) || "index.html").replace(/\.html$/,"");
@@ -19,7 +20,9 @@ async function start() {
     layout(main,account,role);
     if (["login","register"].includes(page)) authPage(main,page);
     else if (page === "profile" && role) profilePage(main);
+    else if (!role && ["index","hotels","hotel-details","rooms"].includes(page)) ({index:home,hotels:hotelListing,"hotel-details":hotelDetails,rooms:roomListing})[page](main);
     else if (page === "403" || page === "404") main.append(el("section",{class:"container section"},el("h1",{},page === "403" ? "Access denied" : "Page not found"),link("Return home","index.html","button")));
     else main.append(el("section",{class:"container section"},el("h1",{},page === "index" ? "Welcome" : page.replaceAll("-"," ")),link("Explore hotels","hotels.html","button")));
 }
 start();
+
