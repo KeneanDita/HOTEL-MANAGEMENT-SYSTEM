@@ -21,10 +21,10 @@ export function layout(main, account, role) {
     document.body.prepend(skip);
     document.body.append(el("div",{id:"notifications","aria-live":"polite"}));
     if (role && account) {
-        const sidebar = el("aside",{class:"sidebar"}, link("Hotel Management","index.html","brand"),
+        const sidebar = el("aside",{class:"sidebar"}, link("Luma.","index.html","brand"),
             el("p",{class:"sidebar-caption"},title(role) + " workspace"),
             el("nav",{"aria-label":"Workspace navigation"},menus[role].map(page => navLink(title(page),role+"/"+page+".html")),
-                role === "customer" && navLink("Explore hotels","hotels.html")), signOut());
+                role === "customer" && navLink("Stays","hotels.html")), signOut());
         const header = el("div",{class:"workspace-header"},el("span",{},account.full_name),link("My profile",role+"/profile.html","text-button"));
         const wrapper = el("div",{class:"dashboard"},sidebar);
         main.replaceWith(wrapper);
@@ -32,9 +32,10 @@ export function layout(main, account, role) {
         wrapper.append(el("div",{},header,main));
         return;
     }
-    document.body.insertBefore(el("header",{class:"site-header"},link("Hotel Management","index.html","brand"),
-        el("nav",{class:"site-nav","aria-label":"Main navigation"},navLink("Home","index.html"),navLink("Explore hotels","hotels.html"),
-        navLink("Rooms","rooms.html"), account ? [navLink("My account",dashboardPath(account)),signOut()] : [navLink("Sign in","login.html"),link("Register","register.html","button")])),main);
-    main.after(el("footer",{class:"site-footer"},el("div",{},el("strong",{class:"brand"},"Hotel Management"),el("p",{},"Find your next stay.")),
+    document.body.insertBefore(el("header",{class:"site-header"},link("Luma.","index.html","brand"),
+        el("nav",{class:"site-nav","aria-label":"Main navigation"},navLink("Home","index.html"),navLink("Stays","hotels.html"),
+        navLink("Rooms","rooms.html"), account ? [navLink("My account",dashboardPath(account)),signOut()] : [navLink("Sign in","login.html"),link("Join Luma","register.html","button")])),main);
+    main.after(el("footer",{class:"site-footer"},el("div",{},el("strong",{class:"brand"},"Luma."),el("p",{},"Find your next stay.")),
         el("nav",{class:"site-nav","aria-label":"Footer navigation"},link("Explore hotels","hotels.html"),link("Rooms","rooms.html"))));
 }
+

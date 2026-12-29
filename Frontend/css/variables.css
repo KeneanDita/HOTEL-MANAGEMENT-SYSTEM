@@ -29,3 +29,5 @@ main {min-height:65vh}
 .skip-link {position:fixed;top:-100px;left:12px;background:white;padding:12px;z-index:100}
 .skip-link:focus {top:12px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@font-face {font-family:Fenix;src:url("../assets/fonts/Fenix-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face {font-family:Feliz;src:local("Feliz"),local("Felipe");font-display:swap}
