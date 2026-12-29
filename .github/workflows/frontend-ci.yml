@@ -1,0 +1,67 @@
+name: Frontend and API CI
+on:
+  pull_request:
+  push:
+    branches: [main, "frontend/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-test-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql, fileinfo
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate source
+        run: |
+          find Frontend/js -name '*.js' -print0 | xargs -0 -n1 node --check
+          find Backend -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l router.php
+      - name: Import isolated test database
+        run: mysql -h 127.0.0.1 -u root -pci-test-password < Backend/database/hotel_management.sql
+      - name: Start application
+        env:
+          DB_PASS: ci-test-password
+          PHP_CLI_SERVER_WORKERS: "6"
+        run: |
+          php -S localhost:8000 -t Frontend router.php > /tmp/hms-server.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://localhost:8000/api/health; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/hms-server.log
+          exit 1
+      - name: Run browser smoke tests
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python Frontend/tests/smoke.py
+      - name: Run API integration tests
+        run: python Backend/tests/test_api.py http://localhost:8000
+      - name: Upload validated frontend
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-preview
+          path: Frontend/
+      - name: Server logs
+        if: failure()
+        run: cat /tmp/hms-server.log
