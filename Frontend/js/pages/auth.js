@@ -13,6 +13,8 @@ function password(name,label,autocomplete) {
 }
 export function authPage(main, mode) {
     const register = mode === "register";
+    const next = new URLSearchParams(location.search).get("next");
+    const alternate = (register ? "login.html" : "register.html") + (next ? "?next=" + encodeURIComponent(next) : "");
     const fields = [
         register && field("full_name","Full name",{required:true,minlength:2,maxlength:150,autocomplete:"name"}),
         field("email","Email address",{type:"email",required:true,autocomplete:"email"}),
@@ -28,7 +30,7 @@ export function authPage(main, mode) {
         el("h1",{},register ? "Create your account" : "Welcome back"),
         el("p",{class:"muted"},register ? "Create an account to reserve rooms and manage your stays." : "Sign in to access your account."),
         signIn,el("p",{class:"auth-switch"},register ? "Already registered? " : "New here? ",
-        link(register ? "Sign in" : "Create an account",register ? "login.html" : "register.html","inline-link"))));
+        link(register ? "Sign in" : "Create an account",alternate,"inline-link"))));
 }
 export function profilePage(main) {
     main.append(el("h1",{},"My profile"));
@@ -57,3 +59,4 @@ export function profilePage(main) {
             el("section",{class:"panel"},el("h2",{},"Change password"),change));
     });
 }
+

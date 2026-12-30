@@ -10,3 +10,18 @@
 .toolbar {display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:24px}
 .toolbar .field {flex:1 1 150px}
 @media(max-width:767px){.dashboard{grid-template-columns:1fr}.sidebar nav{display:flex;overflow:auto;margin-top:12px}.sidebar nav a{white-space:nowrap}.sidebar{padding:16px}}
+.customer-heading {margin-bottom:32px}
+.customer-heading h1 {letter-spacing:-.04em}
+.customer-metrics {grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr))}
+.customer-section {margin-top:40px}
+.reservation-layout {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.reservation-summary {position:sticky;top:24px}
+.stay-summary {margin:24px 0}
+.detail-pair {display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.detail-pair dt {color:var(--muted)}
+.detail-pair dd {margin:0;text-align:right;font-weight:600}
+.summary-total {font-size:1.3rem;border-bottom:0}
+.booking-card .eyebrow {margin:0}
+.booking-dates {background:var(--paper);border-radius:8px;padding:15px;display:flex;justify-content:space-between;gap:12px;margin:16px 0}
+.booking-card .actions {margin-top:16px}
+@media(max-width:767px){.reservation-layout{grid-template-columns:1fr}.reservation-summary{position:static}.booking-dates{flex-wrap:wrap}}
