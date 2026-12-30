@@ -56,8 +56,34 @@ with sync_playwright() as playwright:
     row.get_by_role("button", name="Delete", exact=True).click()
     page.get_by_role("button", name="Confirm", exact=True).click()
     row.wait_for(state="detached")
+    page.get_by_role("button", name="Sign out").click()
+    page.wait_for_url("**/index.html")
+    page.goto(BASE + "/login.html")
+    page.get_by_label("Email address").fill("manager1@hotelms.com")
+    page.locator('input[name="password"]').fill("Manager@123")
+    page.get_by_role("button", name="Sign in", exact=True).click()
+    page.wait_for_url("**/manager/dashboard.html")
+    page.get_by_role("heading", name="Assigned hotels").wait_for()
+    page.goto(BASE + "/manager/hotels.html")
+    table = page.get_by_role("table")
+    table.wait_for()
+    assert "Rift Valley Resort" not in table.inner_text()
+    assert page.get_by_role("button", name="Create hotel").count() == 0
+    page.goto(BASE + "/manager/rooms.html")
+    table = page.get_by_role("table")
+    table.wait_for()
+    assert "Rift Valley Resort" not in table.inner_text()
+    page.goto(BASE + "/manager/bookings.html")
+    table = page.get_by_role("table")
+    table.wait_for()
+    assert "Rift Valley Resort" not in table.inner_text()
+    page.goto(BASE + "/manager/amenities.html")
+    table = page.get_by_role("table")
+    table.wait_for()
+    assert table.get_by_role("button", name="Delete", exact=True).count() == 0
     assert not errors, errors
     browser.close()
 print("Browser smoke tests passed")
+
 
 
