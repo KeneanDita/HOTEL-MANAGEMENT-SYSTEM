@@ -47,6 +47,59 @@ function renderHotels(container,data) {
     if (!data.items.length) { state(container,"No hotels match your search."); return; }
     container.replaceChildren(el("div",{class:"hotel-grid"},data.items.map(hotelCard)));
 }
+function renderFeaturedHotels(container,data) {
+    if(!data.items.length){state(container,"No hotels are currently available.");return;}
+    const slides=data.items.map(hotel=>el("div",{class:"featured-slide"},hotelCard(hotel)));
+    const viewport=el("div",{class:"featured-viewport",tabindex:"0","aria-label":"Available hotels"},slides);
+    const position=el("span",{class:"featured-position","aria-live":"polite"});
+    let index=0, timer, playing=slides.length>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const previous=button("↑",()=>move(index-1,true),"featured-control");
+    previous.setAttribute("aria-label","Previous hotel");
+    const next=button("↓",()=>move(index+1,true),"featured-control");
+    next.setAttribute("aria-label","Next hotel");
+    const pause=button("Pause",()=>{playing=!playing;updateTimer();},"featured-control featured-pause");
+    function updatePosition(){
+        position.textContent=String(index+1).padStart(2,"0")+" / "+String(slides.length).padStart(2,"0");
+        previous.disabled=slides.length<2;
+        next.disabled=slides.length<2;
+        pause.disabled=slides.length<2;
+    }
+    function move(target,manual=false){
+        index=(target+slides.length)%slides.length;
+        viewport.scrollTo({top:slides[index].offsetTop,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+        if(manual){playing=false;updateTimer();}
+        updatePosition();
+    }
+    function updateTimer(){
+        clearInterval(timer);
+        pause.textContent=playing?"Pause":"Play";
+        if(playing&&!document.hidden)timer=setInterval(()=>move(index+1),8500);
+    }
+    const controls=el("div",{class:"featured-controls"},position,el("div",{class:"featured-buttons"},previous,next,pause));
+    const carousel=el("div",{class:"featured-carousel","aria-roledescription":"carousel","aria-label":"Discover available hotels"},viewport,controls);
+    container.replaceChildren(carousel);
+    let scrollTimeout;
+    viewport.addEventListener("scroll",()=>{
+        clearTimeout(scrollTimeout);
+        scrollTimeout=setTimeout(()=>{
+            index=slides.reduce((closest,slide,i)=>Math.abs(slide.offsetTop-viewport.scrollTop)<Math.abs(slides[closest].offsetTop-viewport.scrollTop)?i:closest,0);
+            updatePosition();
+        },150);
+    });
+    carousel.addEventListener("focusin",()=>{playing=false;updateTimer();});
+    carousel.addEventListener("mouseenter",()=>clearInterval(timer));
+    carousel.addEventListener("mouseleave",updateTimer);
+    viewport.addEventListener("wheel",()=>{playing=false;updateTimer();},{passive:true});
+    viewport.addEventListener("touchstart",()=>{playing=false;updateTimer();},{passive:true});
+    document.addEventListener("visibilitychange",updateTimer);
+    const observer=new IntersectionObserver(entries=>{
+        if(entries[0].isIntersecting)updateTimer();
+        else clearInterval(timer);
+    },{threshold:.25});
+    observer.observe(carousel);
+    updatePosition();
+    pause.textContent=playing?"Pause":"Play";
+}
 function locationSearch() {
     const search = form([field("q","Destination or hotel",{placeholder:"Where would you like to stay?",value:params.get("q") || ""})],
         "Find hotels",async values => { location.assign(href("hotels.html?" + query(values))); });
@@ -120,10 +173,8 @@ export function home(main) {
         ].map(([image,label,path])=>el("a",{class:"inspiration-card",href:href(path)},el("img",{src:photo(image),alt:"",loading:"lazy"}),el("span",{},label,"  ↗")))));
     main.append(carousel(),el("div",{class:"container search-overlap"},finder),
         inspiration,
-        el("section",{class:"hotel-feature-band"},el("div",{class:"container section"},el("div",{class:"section-head"},el("div",{},el("p",{class:"eyebrow"},"Our collection"),el("h2",{},"Discover available hotels")),link("View all stays →","hotels.html","button outline")),featured)),
-        el("section",{class:"experience-band"},el("img",{src:photo("download (4).jpg"),alt:"Hotel reception with attentive service",loading:"lazy"}),
-            el("div",{},el("p",{class:"eyebrow"},"A little more than a stay"),el("h2",{},"Beautiful spaces. Better memories."),el("p",{},"Find the right space for a business trip, a family holiday or a quiet weekend away."),link("Browse rooms","rooms.html","button secondary"))));
-    load(featured,async () => renderHotels(featured,await hotels.list({per_page:3,status:"active"})));
+        el("section",{class:"hotel-feature-band"},el("div",{class:"container section"},el("div",{class:"section-head"},el("div",{},el("p",{class:"eyebrow"},"Our collection"),el("h2",{},"Discover available hotels")),link("View all stays →","hotels.html","button outline")),featured)));
+    load(featured,async () => renderFeaturedHotels(featured,await hotels.list({per_page:10,status:"active"})));
 }
 function pagination(container,data,refresh) {
     const info = data.pagination;
@@ -237,6 +288,8 @@ export function roomListing(main) {
         el("section",{class:"container section"},filter,results));
     refresh();
 }
+
+
 
 
 

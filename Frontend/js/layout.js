@@ -36,8 +36,19 @@ export function layout(main, account, role) {
     const toggle=button("Menu",()=>{const open=toggle.getAttribute("aria-expanded")!=="true";toggle.setAttribute("aria-expanded",String(open));navigation.classList.toggle("is-open",open);},"mobile-menu text-button");
     toggle.setAttribute("aria-controls","site-navigation");toggle.setAttribute("aria-expanded","false");
     document.body.insertBefore(el("header",{class:"site-header"},link("Luma.","index.html","brand"),toggle,navigation),main);
-    main.after(el("footer",{class:"site-footer"},el("div",{},el("strong",{class:"brand"},"Luma."),el("p",{},"Find your next stay.")),
-        el("nav",{class:"site-nav","aria-label":"Footer navigation"},link("Explore hotels","hotels.html"),link("Rooms","rooms.html"))));
+    const footer=el("footer",{class:"site-footer"},
+        el("section",{class:"footer-upper"},el("div",{class:"container footer-upper-inner"},
+            el("div",{},el("p",{class:"eyebrow"},"Your next journey"),el("h2",{},"Somewhere wonderful awaits.")),
+            link("Discover your stay ↗","hotels.html","button secondary"))),
+        el("div",{class:"container footer-main"},
+            el("div",{class:"footer-brand"},
+                link("Luma.","index.html","brand"),
+                el("p",{},"Thoughtful stays. Memorable journeys. Discover your next home away from home.")),
+            el("nav",{class:"footer-links","aria-label":"Explore Luma"},el("h3",{},"Explore"),
+                link("Home","index.html"),link("Find a hotel","hotels.html"),link("Browse rooms","rooms.html")),
+            el("nav",{class:"footer-links","aria-label":"Account"},el("h3",{},"Your account"),
+                account ? [link("My account",dashboardPath(account)),account.role==="customer"&&link("My bookings","customer/bookings.html")] :
+                [link("Sign in","login.html"),link("Create an account","register.html")])),
+        el("div",{class:"container footer-bottom"},el("span",{},"© "+new Date().getFullYear()+" Luma"),el("a",{href:"#main-content",class:"footer-top-link"},"Back to top ↑")));
+    main.after(footer);
 }
-
-
