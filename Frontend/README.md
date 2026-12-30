@@ -26,4 +26,3 @@ The browser suite writes bookings and a temporary amenity, removing the amenity 
 - Firefox/Safari testing and Core Web Vitals measurements on production hosting.
 - Manual review of all management forms, uploads, assignments and failure states.
 - Production hosting and deployment configuration.
-- Feliz heading font file (Fenix body font is bundled; the heading currently uses a local font or fallback).
