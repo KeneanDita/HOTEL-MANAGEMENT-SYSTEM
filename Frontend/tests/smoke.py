@@ -1,9 +1,11 @@
+import os
+from datetime import date, timedelta
 from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:8000"
 
 with sync_playwright() as playwright:
-    browser = playwright.chromium.launch()
+    browser = playwright.chromium.launch(executable_path=os.environ.get("BROWSER_EXECUTABLE"))
     page = browser.new_page(viewport={"width": 390, "height": 844})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -15,6 +17,15 @@ with sync_playwright() as playwright:
     page.goto(BASE + "/customer/profile.html")
     page.get_by_label("Full name").wait_for()
     assert page.get_by_label("Full name").input_value()
+    check_in = (date.today() + timedelta(days=60)).isoformat()
+    check_out = (date.today() + timedelta(days=62)).isoformat()
+    page.goto(BASE + f"/customer/reservation.html?room_id=2&check_in={check_in}&check_out={check_out}&guests=1")
+    page.get_by_role("button", name="Submit reservation").click()
+    page.wait_for_url("**/customer/confirmation.html?id=*")
+    page.get_by_role("heading", name="Reservation submitted").wait_for()
+    page.get_by_role("button", name="Cancel reservation").click()
+    page.get_by_role("button", name="Confirm", exact=True).click()
+    page.get_by_text("Cancelled", exact=True).wait_for()
     page.goto(BASE + "/admin/dashboard.html")
     page.wait_for_url("**/403.html")
     page.get_by_role("heading", name="Access denied").wait_for()
@@ -26,3 +37,4 @@ with sync_playwright() as playwright:
     assert not errors, errors
     browser.close()
 print("Browser smoke tests passed")
+
