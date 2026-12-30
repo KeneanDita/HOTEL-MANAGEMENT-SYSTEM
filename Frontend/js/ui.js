@@ -9,7 +9,7 @@ export function el(tag, attrs = {}, ...children) {
         else node.setAttribute(key, value === true ? "" : String(value));
     }
     for (const child of children.flat(Infinity)) {
-        if (child != null) node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+        if (child != null && child !== false) node.append(child instanceof Node ? child : document.createTextNode(String(child)));
     }
     return node;
 }
@@ -80,3 +80,4 @@ export function confirmAction(message, action) {
     })));
     return dialog;
 }
+

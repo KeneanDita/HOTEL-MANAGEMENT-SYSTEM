@@ -29,6 +29,7 @@ export function authPage(main, mode) {
     main.append(el("section",{class:"auth-layout container"},el("p",{class:"eyebrow"},"Your stay starts here"),
         el("h1",{},register ? "Create your account" : "Welcome back"),
         el("p",{class:"muted"},register ? "Create an account to reserve rooms and manage your stays." : "Sign in to access your account."),
+        new URLSearchParams(location.search).has("expired") ? el("p",{role:"status",class:"form-error"},"Your session expired. Sign in again to continue.") : null,
         signIn,el("p",{class:"auth-switch"},register ? "Already registered? " : "New here? ",
         link(register ? "Sign in" : "Create an account",alternate,"inline-link"))));
 }
@@ -59,4 +60,5 @@ export function profilePage(main) {
             el("section",{class:"panel"},el("h2",{},"Change password"),change));
     });
 }
+
 

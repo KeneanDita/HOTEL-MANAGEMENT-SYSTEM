@@ -215,7 +215,7 @@ export function hotelDetails(main) {
             el("section",{class:"section"},el("h2",{},"Find your room"),availabilityForm,result));
         await load(result,async()=>{
             const data=await hotels.rooms(id,{status:"available",per_page:100});
-            roomResults(result,data.items.map(room=>roomCard(room)));
+            roomResults(result,data.items.filter(room=>room.status==="available").map(room=>roomCard(room)));
         });
     });
 }
@@ -225,7 +225,7 @@ export function roomListing(main) {
     async function refresh(page=1) {
         await load(results,async()=>{
             const data=await rooms.list({...filters,page,per_page:12});
-            roomResults(results,data.items.map(room=>roomCard(room)));
+            roomResults(results,data.items.filter(room=>room.status==="available").map(room=>roomCard(room)));
             pagination(results,data,refresh);
         });
     }
@@ -237,5 +237,6 @@ export function roomListing(main) {
         el("section",{class:"container section"},filter,results));
     refresh();
 }
+
 
 

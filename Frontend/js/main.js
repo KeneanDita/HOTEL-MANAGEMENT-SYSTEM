@@ -34,7 +34,9 @@ async function start() {
     else if (page === "403" || page === "404") main.append(el("section",{class:"container section"},el("h1",{},page === "403" ? "Access denied" : "Page not found"),link("Return home","index.html","button")));
     else main.append(el("section",{class:"container section"},el("h1",{},page === "index" ? "Welcome" : page.replaceAll("-"," ")),link("Explore hotels","hotels.html","button")));
 }
+window.addEventListener("session-expired",()=>{if(role)location.replace(href(loginPath()+"&expired=1"));});
 start();
+
 
 
 

@@ -9,6 +9,20 @@ with sync_playwright() as playwright:
     page = browser.new_page(viewport={"width": 390, "height": 844})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    for width in (360, 768, 1440):
+        page.set_viewport_size({"width": width, "height": 900})
+        page.goto(BASE + "/")
+        page.get_by_role("heading", level=1).wait_for()
+        page.get_by_role("button", name="Next slide").click()
+        page.get_by_role("heading", name="Arrive. Unwind. Belong.").wait_for()
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), f"Homepage overflows at {width}px"
+        page.goto(BASE + "/hotels.html")
+        page.get_by_role("heading", name="Grand Horizon Hotel").wait_for()
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), f"Hotels overflow at {width}px"
+        page.goto(BASE + "/hotel-details.html?id=1")
+        page.get_by_role("heading", name="Grand Horizon Hotel").wait_for()
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), f"Hotel details overflow at {width}px"
+    page.set_viewport_size({"width": 390, "height": 844})
     page.goto(BASE + "/login.html")
     page.get_by_label("Email address").fill("customer1@hotelms.com")
     page.locator('input[name="password"]').fill("Customer@123")
@@ -84,6 +98,7 @@ with sync_playwright() as playwright:
     assert not errors, errors
     browser.close()
 print("Browser smoke tests passed")
+
 
 
 

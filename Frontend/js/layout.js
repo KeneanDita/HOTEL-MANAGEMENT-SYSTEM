@@ -32,10 +32,12 @@ export function layout(main, account, role) {
         wrapper.append(el("div",{},header,main));
         return;
     }
-    document.body.insertBefore(el("header",{class:"site-header"},link("Luma.","index.html","brand"),
-        el("nav",{class:"site-nav","aria-label":"Main navigation"},navLink("Home","index.html"),navLink("Stays","hotels.html"),
-        navLink("Rooms","rooms.html"), account ? [navLink("My account",dashboardPath(account)),signOut()] : [navLink("Sign in","login.html"),link("Join Luma","register.html","button")])),main);
+    const navigation = el("nav",{class:"site-nav","aria-label":"Main navigation",id:"site-navigation"},navLink("Home","index.html"),navLink("Stays","hotels.html"),navLink("Rooms","rooms.html"),account ? [navLink("My account",dashboardPath(account)),signOut()] : [navLink("Sign in","login.html"),link("Join Luma","register.html","button")]);
+    const toggle=button("Menu",()=>{const open=toggle.getAttribute("aria-expanded")!=="true";toggle.setAttribute("aria-expanded",String(open));navigation.classList.toggle("is-open",open);},"mobile-menu text-button");
+    toggle.setAttribute("aria-controls","site-navigation");toggle.setAttribute("aria-expanded","false");
+    document.body.insertBefore(el("header",{class:"site-header"},link("Luma.","index.html","brand"),toggle,navigation),main);
     main.after(el("footer",{class:"site-footer"},el("div",{},el("strong",{class:"brand"},"Luma."),el("p",{},"Find your next stay.")),
         el("nav",{class:"site-nav","aria-label":"Footer navigation"},link("Explore hotels","hotels.html"),link("Rooms","rooms.html"))));
 }
+
 
