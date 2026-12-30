@@ -152,6 +152,7 @@ export async function managementPage(main,type,account){
         await load(result,async()=>{
             const query={...filters,page,per_page:15};
             if(type==="hotels"&&!admin)query.assigned=1;
+            if(type==="rooms"&&!admin){if(!hotelList.length){state(result,"No hotels are assigned to your account.");return;}query.hotel_id=filters.hotel_id||hotelList[0].id;}
             const data=await api("/"+type,{query});
             const rows=Array.isArray(data)?data:data.items;
             count.textContent=(data.pagination?.total??rows.length)+" records";
@@ -171,7 +172,7 @@ export async function managementPage(main,type,account){
         const filtersList=[];
         if(type!=="bookings")filtersList.push(field("q","Search",{placeholder:"Search "+type}));
         if(statuses[type])filtersList.push(field("status","Status",{choices:[empty("All statuses"),...statuses[type]]}));
-        if(["rooms","bookings"].includes(type))filtersList.push(field("hotel_id","Hotel",{choices:[empty("All hotels"),...hotelOptions(hotelList)]}));
+        if(["rooms","bookings"].includes(type))filtersList.push(field("hotel_id","Hotel",{choices:type==="rooms"&&!admin?hotelOptions(hotelList):[empty("All hotels"),...hotelOptions(hotelList)]}));
         if(type==="users")filtersList.push(field("role","Role",{choices:[empty("All roles"),"admin","manager","customer"]}));
         if(type==="hotels")filtersList.push(field("sort","Sort",{choices:[choice("name_asc","Name A–Z"),choice("rating_desc","Star rating"),choice("newest","Newest")]}));
         if(type==="rooms")filtersList.push(field("sort","Sort",{choices:[choice("room_number_asc","Room number"),choice("price_asc","Price low to high"),choice("price_desc","Price high to low")]}));
@@ -198,3 +199,4 @@ export function managementDashboard(main,account,reports=false){
         if(!reports)content.append(el("section",{class:"panel management-chart"},el("div",{class:"section-head"},el("h2",{},"Manage reservations"),link("View reservations",account.role+"/bookings.html","button")),el("p",{class:"muted"},"Review pending stays, manage guest requests and monitor booking status.")));
     });
 }
+

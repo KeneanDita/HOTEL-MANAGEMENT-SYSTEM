@@ -26,6 +26,7 @@ export async function api(path, { method = "GET", body, query, signal } = {}) {
     }
     const result = await response.json().catch(() => null);
     if (!response.ok || !result?.success) {
+        if(response.status===401 && !path.startsWith("/auth/")) window.dispatchEvent(new Event("session-expired"));
         throw new ApiError(response.status >= 500 ? "The server is unavailable. Please try again." :
             result?.message || "The request could not be completed.", response.status, result?.data?.errors);
     }
@@ -33,3 +34,4 @@ export async function api(path, { method = "GET", body, query, signal } = {}) {
     return result.data;
 }
 export function clearToken() { csrfToken = ""; }
+

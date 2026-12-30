@@ -1,15 +1,21 @@
-﻿import { api } from "../api.js";
+import { api } from "../api.js";
 import { authenticate, afterLogin } from "../auth.js";
 import { el, field, form, link, button, notify, load } from "../ui.js";
 function password(name,label,autocomplete) {
     const wrapper = field(name,label,{type:"password",required:true,autocomplete,minlength:autocomplete === "current-password" ? 1 : 8});
     const input = wrapper.querySelector("input");
-    wrapper.append(button("Show password",event => {
+    input.id = name;
+    const icon = el("span",{class:"password-eye","aria-hidden":"true"},el("span",{class:"password-eye-slash"}));
+    const toggle = button(icon,() => {
         const visible = input.type === "password";
         input.type = visible ? "text" : "password";
-        event.currentTarget.textContent = visible ? "Hide password" : "Show password";
-    },"text-button"));
-    return wrapper;
+        toggle.setAttribute("aria-label",(visible ? "Hide " : "Show ") + label.toLowerCase());
+        toggle.setAttribute("aria-pressed",String(visible));
+    },"password-toggle");
+    toggle.setAttribute("aria-label","Show "+label.toLowerCase());
+    toggle.setAttribute("aria-controls",input.id);
+    toggle.setAttribute("aria-pressed","false");
+    return el("div",{class:"password-field"},wrapper,toggle);
 }
 export function authPage(main, mode) {
     const register = mode === "register";
@@ -29,6 +35,7 @@ export function authPage(main, mode) {
     main.append(el("section",{class:"auth-layout container"},el("p",{class:"eyebrow"},"Your stay starts here"),
         el("h1",{},register ? "Create your account" : "Welcome back"),
         el("p",{class:"muted"},register ? "Create an account to reserve rooms and manage your stays." : "Sign in to access your account."),
+        new URLSearchParams(location.search).has("expired") ? el("p",{role:"status",class:"form-error"},"Your session expired. Sign in again to continue.") : null,
         signIn,el("p",{class:"auth-switch"},register ? "Already registered? " : "New here? ",
         link(register ? "Sign in" : "Create an account",alternate,"inline-link"))));
 }
@@ -59,4 +66,3 @@ export function profilePage(main) {
             el("section",{class:"panel"},el("h2",{},"Change password"),change));
     });
 }
-

@@ -1,13 +1,13 @@
 ﻿:root {
     --color-red:#8b2114; --color-cream:#e7ded0; --color-forest:#17201b; --color-white:#fff;
     --muted:#625e53; --line:#d5cbbd; --paper:#faf7f1;
-    --font-heading:"Felipe", Georgia, serif; --font-body:"Fenix", Georgia, serif;
+    --font-heading:"Felipa", Georgia, serif; --font-body:"Fenix", Georgia, serif;
     --radius:12px; --space:clamp(20px,4vw,64px);
 }
 * {box-sizing:border-box}
 html {scroll-behavior:smooth}
 body {margin:0;background:var(--paper);color:var(--color-forest);font-family:var(--font-body);font-size:17px;line-height:1.5}
-h1,h2,h3,h4 {font-family:var(--font-heading);line-height:1.1;margin:0 0 .5em}
+h1,h2,h3,h4 {font-family:var(--font-heading);font-weight:400;letter-spacing:normal;line-height:1.15;margin:0 0 .5em}
 h1 {font-size:clamp(2.5rem,6vw,5.5rem)}
 h2 {font-size:clamp(1.6rem,3vw,2.7rem)}
 h3 {font-size:1.35rem}
@@ -30,4 +30,5 @@ main {min-height:65vh}
 .skip-link:focus {top:12px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @font-face {font-family:Fenix;src:url("../assets/fonts/Fenix-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
-@font-face {font-family:Feliz;src:local("Feliz"),local("Felipe");font-display:swap}
+@font-face {font-family:Felipa;src:url("../assets/fonts/Felipa-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+
