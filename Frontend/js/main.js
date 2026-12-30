@@ -4,6 +4,7 @@ import { authPage, profilePage } from "./pages/auth.js";
 import { el, href, link, state } from "./ui.js";
 import { home, hotelListing, hotelDetails, roomListing } from "./pages/public.js";
 import { customerDashboard, reservationPage, bookingList, bookingDetails } from "./pages/customer.js";
+import { managementPage, managementDashboard } from "./pages/admin.js";
 const main = document.querySelector("main");
 const parts = location.pathname.split("/").filter(Boolean);
 const page = (parts.at(-1) || "index.html").replace(/\.html$/,"");
@@ -21,6 +22,8 @@ async function start() {
     layout(main,account,role);
     if (["login","register"].includes(page)) authPage(main,page);
     else if (page === "profile" && role) profilePage(main);
+    else if (role === "admin" && ["dashboard","statistics"].includes(page)) managementDashboard(main,account,page==="statistics");
+    else if (role === "admin" && ["hotels","rooms","users","amenities","bookings"].includes(page)) managementPage(main,page,account);
     else if (role === "customer" && page === "dashboard") customerDashboard(main,account);
     else if (role === "customer" && page === "reservation") reservationPage(main);
     else if (role === "customer" && page === "bookings") bookingList(main);
@@ -30,5 +33,6 @@ async function start() {
     else main.append(el("section",{class:"container section"},el("h1",{},page === "index" ? "Welcome" : page.replaceAll("-"," ")),link("Explore hotels","hotels.html","button")));
 }
 start();
+
 
 
