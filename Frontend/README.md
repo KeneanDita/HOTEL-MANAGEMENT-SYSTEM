@@ -12,7 +12,7 @@ Open http://localhost:8000. Demo accounts are documented in Backend/docs/API.md.
 
 ## Verification
 
-GitHub Actions runs PHP and JavaScript syntax checks, Chromium browser smoke tests and 58 backend integration tests against an isolated database. The smoke tests cover public browsing at 360, 768 and 1440 pixels, carousel controls, login, profile access, customer reservation and cancellation, administrative management lists and amenity CRUD, and manager property scope.
+GitHub Actions runs PHP and JavaScript syntax checks, Chromium browser smoke tests and 58 backend integration tests against an isolated database. The smoke tests cover public browsing at 360, 768 and 1440 pixels, carousel controls, navigation hover contrast, password visibility, login, profile access, customer reservation and cancellation, administrative management lists and amenity CRUD, and manager property scope. The latest local verification passed in Chrome and Edge, and all 58 backend integration tests passed against a separate QA database.
 
 To run the browser suite locally, install Python Playwright and Chromium, start the app against a disposable development database, and run:
 
@@ -26,3 +26,7 @@ The browser suite writes bookings and a temporary amenity, removing the amenity 
 - Firefox/Safari testing and Core Web Vitals measurements on production hosting.
 - Manual review of all management forms, uploads, assignments and failure states.
 - Production hosting and deployment configuration.
+
+## Course project scope
+
+The hotel service provider includes the public booking experience, customer account and reservation pages, and admin and manager operations backed by the documented REST API. The course-wide tourist integration page requires the other groups' tour, restaurant and taxi API contracts and agreed authentication. Visitor statistics and the repeated tour-guide registration requirement require clarification from the instructor. Production deployment and independent review are also pending.

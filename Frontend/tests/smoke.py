@@ -2,17 +2,22 @@ import os
 from datetime import date, timedelta
 from playwright.sync_api import sync_playwright
 
-BASE = "http://localhost:8000"
+BASE = os.environ.get("HMS_BASE_URL", "http://localhost:8000")
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.environ.get("BROWSER_EXECUTABLE"))
-    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     for width in (360, 768, 1440):
         page.set_viewport_size({"width": width, "height": 900})
         page.goto(BASE + "/")
         page.get_by_role("heading", level=1).wait_for()
+        assert page.locator(".site-header").bounding_box()["y"] < page.locator(".travel-hero").bounding_box()["y"]
+        page.locator(".featured-carousel").wait_for()
+        page.get_by_role("button", name="Next hotel").click()
+        page.wait_for_function("document.querySelector('.featured-viewport').scrollLeft > 0")
+        assert page.get_by_role("button", name="Pause", exact=True).count() == 0
         page.get_by_role("button", name="Next slide").click()
         page.get_by_role("heading", name="Arrive. Unwind. Belong.").wait_for()
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), f"Homepage overflows at {width}px"
@@ -22,10 +27,15 @@ with sync_playwright() as playwright:
         page.goto(BASE + "/hotel-details.html?id=1")
         page.get_by_role("heading", name="Grand Horizon Hotel").wait_for()
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), f"Hotel details overflow at {width}px"
+    page.get_by_role("link", name="Join Luma").hover()
+    assert page.get_by_role("link", name="Join Luma").evaluate("(el) => getComputedStyle(el).color") == "rgb(255, 255, 255)"
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(BASE + "/login.html")
     page.get_by_label("Email address").fill("customer1@hotelms.com")
     page.locator('input[name="password"]').fill("Customer@123")
+    page.get_by_role("button", name="Show password", exact=True).click()
+    assert page.locator('input[name="password"]').get_attribute("type") == "text"
+    page.get_by_role("button", name="Hide password", exact=True).click()
     page.get_by_role("button", name="Sign in", exact=True).click()
     page.wait_for_url("**/customer/dashboard.html")
     page.goto(BASE + "/customer/profile.html")
@@ -98,7 +108,3 @@ with sync_playwright() as playwright:
     assert not errors, errors
     browser.close()
 print("Browser smoke tests passed")
-
-
-
-
