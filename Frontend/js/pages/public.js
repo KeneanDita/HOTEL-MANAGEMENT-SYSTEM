@@ -53,9 +53,9 @@ function renderFeaturedHotels(container,data) {
     const viewport=el("div",{class:"featured-viewport",tabindex:"0","aria-label":"Available hotels"},slides);
     const position=el("span",{class:"featured-position","aria-live":"polite"});
     let index=0, timer, playing=slides.length>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const previous=button("↑",()=>move(index-1,true),"featured-control");
+    const previous=button("←",()=>move(index-1,true),"featured-control");
     previous.setAttribute("aria-label","Previous hotel");
-    const next=button("↓",()=>move(index+1,true),"featured-control");
+    const next=button("→",()=>move(index+1,true),"featured-control");
     next.setAttribute("aria-label","Next hotel");
     const pause=button("Pause",()=>{playing=!playing;updateTimer();},"featured-control featured-pause");
     function updatePosition(){
@@ -66,7 +66,7 @@ function renderFeaturedHotels(container,data) {
     }
     function move(target,manual=false){
         index=(target+slides.length)%slides.length;
-        viewport.scrollTo({top:slides[index].offsetTop,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+        viewport.scrollTo({left:slides[index].offsetLeft,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
         if(manual){playing=false;updateTimer();}
         updatePosition();
     }
@@ -82,7 +82,7 @@ function renderFeaturedHotels(container,data) {
     viewport.addEventListener("scroll",()=>{
         clearTimeout(scrollTimeout);
         scrollTimeout=setTimeout(()=>{
-            index=slides.reduce((closest,slide,i)=>Math.abs(slide.offsetTop-viewport.scrollTop)<Math.abs(slides[closest].offsetTop-viewport.scrollTop)?i:closest,0);
+            index=slides.reduce((closest,slide,i)=>Math.abs(slide.offsetLeft-viewport.scrollLeft)<Math.abs(slides[closest].offsetLeft-viewport.scrollLeft)?i:closest,0);
             updatePosition();
         },150);
     });
@@ -288,6 +288,7 @@ export function roomListing(main) {
         el("section",{class:"container section"},filter,results));
     refresh();
 }
+
 
 
 
